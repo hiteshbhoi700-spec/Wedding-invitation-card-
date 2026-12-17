@@ -1,0 +1,1370 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>शुभ विवाह - Editable Wedding Invitation Card</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts for authentic Hindi & English royal typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600&family=Rozha+One&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- html2canvas for downloading the card as a PNG image -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --maroon: #7A1116;
+      --maroon-deep: #580A0E;
+      --gold: #C6932E;
+      --gold-light: #F3D999;
+      --cream: #FFF9ED;
+      --cream-dark: #F7ECDA;
+      --marigold: #F58A07;
+      --marigold-light: #FFB703;
+    }
+
+    body {
+      font-family: 'Poppins', 'Noto Serif Devanagari', sans-serif;
+      background-color: #2B090B;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(198, 147, 46, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(245, 138, 7, 0.1) 0%, transparent 40%);
+      color: #2b1810;
+    }
+
+    .font-hindi-title {
+      font-family: 'Rozha One', 'Tiro Devanagari Hindi', serif;
+    }
+
+    .font-hindi {
+      font-family: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Royal Wedding Card Outer Frame */
+    .wedding-card-outer {
+      background: linear-gradient(145deg, #8B151B 0%, #630C10 50%, #7A1116 100%);
+      padding: 14px;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(243, 217, 153, 0.45);
+      position: relative;
+    }
+
+    /* Decorative Gold Dotted Border Pattern */
+    .gold-pattern-border {
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(243, 217, 153, 0.25) 0,
+        rgba(243, 217, 153, 0.25) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    /* Inner Cream Card Canvas */
+    .wedding-card-inner {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 0% 50%, rgba(198, 147, 46, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 100% 50%, rgba(198, 147, 46, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 50% 0%, rgba(122, 17, 22, 0.04) 0%, transparent 35%),
+        radial-gradient(circle at 50% 100%, rgba(198, 147, 46, 0.09) 0%, transparent 30%);
+      border: 1.5px solid #D4A449;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Arch Header inside Card */
+    .card-arch {
+      background: linear-gradient(180deg, #7A1116 0%, #5B0A0E 100%);
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    /* Ornate Photo Frame */
+    .photo-frame {
+      border: 3px double var(--gold);
+      box-shadow: 0 0 0 4px #FFF9ED, 0 0 0 6px #C6932E, 0 8px 20px rgba(91, 10, 14, 0.18);
+      background: #F5E7CE;
+    }
+
+    /* Decorative Divider */
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .gold-divider::before,
+    .gold-divider::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #C6932E, transparent);
+    }
+
+    /* Marigold Garland SVG positioning */
+    .garland-top {
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar for editor */
+    .editor-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .editor-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 249, 237, 0.08);
+      border-radius: 8px;
+    }
+    .editor-scroll::-webkit-scrollbar-thumb {
+      background: rgba(198, 147, 46, 0.55);
+      border-radius: 8px;
+    }
+
+    /* Subtle Mandala watermark */
+    .mandala-bg {
+      position: absolute;
+      opacity: 0.11;
+      pointer-events: none;
+    }
+
+    /* Toast Message Box */
+    #toast-box {
+      transition: all 0.3s ease;
+    }
+
+    /* Animated Equalizer Bars for Music Button */
+    .eq-bar {
+      width: 3px;
+      background: #F3D999;
+      border-radius: 2px;
+      height: 5px;
+      transition: height 0.2s ease;
+    }
+    .music-playing .eq-bar-1 {
+      animation: eqBounce 0.65s infinite ease-in-out alternate;
+    }
+    .music-playing .eq-bar-2 {
+      animation: eqBounce 0.5s infinite ease-in-out alternate 0.15s;
+    }
+    .music-playing .eq-bar-3 {
+      animation: eqBounce 0.75s infinite ease-in-out alternate 0.3s;
+    }
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    /* Rotating Golden Chakra / Halo behind Lord Ganesha */
+    @keyframes chakraRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .chakra-halo {
+      animation: chakraRotate 25s linear infinite;
+      transform-origin: center center;
+      filter: drop-shadow(0 0 8px rgba(198, 147, 46, 0.55));
+    }
+    .chakra-paused {
+      animation-play-state: paused !important;
+    }
+    .ganesh-aura {
+      filter: drop-shadow(0 4px 12px rgba(198, 147, 46, 0.45));
+      mix-blend-mode: multiply;
+    }
+
+    /* Print Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .chakra-halo {
+        animation: none !important;
+      }
+      #preview-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+      }
+      .wedding-card-outer {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-stone-900">
+
+  <!-- Toast Notification (replaces alert/confirm) -->
+  <div id="toast-box" class="fixed top-5 right-5 z-50 hidden transform translate-y-2 opacity-0">
+    <div id="toast-content" class="bg-[#7A1116] text-[#FFF9ED] border border-[#C6932E] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Link copied!</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Action Bar -->
+  <header id="app-header" class="no-print sticky top-0 z-40 bg-[#49070A]/95 backdrop-blur border-b border-[#C6932E]/40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#F3D999] to-[#C6932E] flex items-center justify-center shadow text-[#580A0E] font-bold text-lg">
+          ॐ
+        </div>
+        <div>
+          <h1 class="font-hindi-title text-xl text-[#F3D999] tracking-wide leading-tight">शुभ विवाह कार्ड मेकर</h1>
+          <p class="text-[11px] text-[#F7ECDA]/80">Editable Indian Wedding Invitation</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle (View vs Edit) & Shared Banner Action -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggle-mode-btn" onclick="toggleViewMode()" class="px-3.5 py-2 rounded-xl bg-[#FFF9ED]/15 hover:bg-[#FFF9ED]/25 text-[#F3D999] border border-[#C6932E]/50 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <span id="toggle-mode-icon">👁️</span>
+          <span id="toggle-mode-text">Preview Only</span>
+        </button>
+
+        <button onclick="downloadCardPNG()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#C6932E] to-[#E5B85B] hover:brightness-105 text-[#49070A] text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>📥</span>
+          <span class="hidden sm:inline">Download PNG</span>
+        </button>
+
+        <button onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl bg-[#7A1116] hover:bg-[#93181E] text-[#FFF9ED] border border-[#F3D999]/40 text-xs sm:text-sm font-medium shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔗</span>
+          <span class="hidden sm:inline">Share Link</span>
+        </button>
+
+        <button onclick="shareOnWhatsApp()" class="px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
+
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFF9ED] text-xs sm:text-sm font-medium transition cursor-pointer" title="Print or Save as PDF">
+          🖨️
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Switcher (Visible only on small screens when not in view-only mode) -->
+    <div id="mobile-tabs" class="lg:hidden flex border-t border-[#C6932E]/30 bg-[#3B0508]">
+      <button id="tab-edit-btn" onclick="switchMobileTab('edit')" class="flex-1 py-2.5 text-sm font-semibold text-[#F3D999] bg-[#7A1116] border-b-2 border-[#F3D999] cursor-pointer">
+        ✏️ Edit Details
+      </button>
+      <button id="tab-preview-btn" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 text-sm font-medium text-[#F7ECDA]/80 cursor-pointer">
+        🪪 Live Card
+      </button>
+    </div>
+  </header>
+
+  <!-- Shared View Banner (Shown automatically when opened via a shared URL link) -->
+  <div id="shared-banner" class="no-print hidden bg-gradient-to-r from-[#C6932E] via-[#F3D999] to-[#C6932E] text-[#49070A] px-4 py-2.5 text-center shadow">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
+      <span>🎉 आप यह निमंत्रण पत्र (View-Only Mode) देख रहे हैं।</span>
+      <button onclick="enableEditModeFromShared()" class="px-3 py-1 rounded-lg bg-[#7A1116] text-[#FFF9ED] text-xs hover:bg-[#580A0E] transition cursor-pointer">
+        ✏️ अपना कार्ड बनाएं / Edit करें
+      </button>
+    </div>
+  </div>
+
+  <!-- Compact Share-Only Bar (Shown ONLY in shared view-only mode) -->
+  <div id="shared-share-bar" class="no-print hidden sticky top-0 z-40 bg-[#49070A]/95 backdrop-blur border-b border-[#C6932E]/40 shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#F3D999] to-[#C6932E] flex items-center justify-center text-[#580A0E] font-bold text-sm">ॐ</span>
+        <span class="font-hindi-title text-base sm:text-lg text-[#F3D999] tracking-wide">शुभ विवाह निमंत्रण पत्र</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="shared-music-btn" onclick="toggleBackgroundMusic()" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#C6932E] to-[#E5B85B] text-[#49070A] text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer" title="Play / Pause Music">
+          <span id="shared-music-icon">🎵</span>
+          <span id="shared-music-text">Play</span>
+        </button>
+        <button onclick="copyShareLink()" class="px-3 py-1.5 rounded-xl bg-[#7A1116] hover:bg-[#93181E] text-[#FFF9ED] border border-[#F3D999]/40 text-xs sm:text-sm font-medium shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>🔗</span>
+          <span>Share Link</span>
+        </button>
+        <button onclick="shareOnWhatsApp()" class="px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="bg-audio" loop preload="metadata"></audio>
+
+  <!-- Floating Royal Music Toggle Button (Hidden when no song is loaded & in print/PNG) -->
+  <button id="floating-music-btn" onclick="toggleBackgroundMusic()" class="no-print hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#7A1116] to-[#580A0E] text-[#F3D999] border-2 border-[#C6932E] shadow-2xl hover:scale-105 transition flex items-center gap-2.5 cursor-pointer" title="Play / Pause Background Song">
+    <span id="floating-eq" class="flex items-end gap-[2.5px] h-4">
+      <span class="eq-bar eq-bar-1"></span>
+      <span class="eq-bar eq-bar-2"></span>
+      <span class="eq-bar eq-bar-3"></span>
+    </span>
+    <span id="floating-music-label" class="text-xs font-semibold max-w-[140px] truncate">Play Music</span>
+  </button>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6">
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL: Editor Form -->
+      <aside id="editor-panel" class="no-print lg:col-span-5 bg-[#FFF9ED] rounded-2xl border-2 border-[#C6932E]/60 shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-[#7A1116] to-[#580A0E] px-5 py-3.5 text-[#F3D999] flex items-center justify-between">
+          <div>
+            <h2 class="font-hindi-title text-lg tracking-wide">निमंत्रण विवरण भरें</h2>
+            <p class="text-[11px] text-[#F7ECDA]/80">बदलाव तुरंत कार्ड में दिखाई देंगे</p>
+          </div>
+          <button onclick="resetToDefaults()" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[#FFF9ED] transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-5 max-h-[calc(100vh-180px)] overflow-y-auto editor-scroll">
+
+          <!-- Section 1: Heading & Mantra -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>🙏</span> शुभ आरंभ (Mantra & Heading)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">मंगल मंत्र (Mantra)</label>
+                <input id="inp-mantra" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">मुख्य शीर्षक (Title)</label>
+                <input id="inp-title" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1B: Ganesh ji Settings -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+                <span>🕉️</span> Ganesh ji Settings (गणेश जी)
+              </h3>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-stone-700 cursor-pointer">
+                <input id="inp-chakra-toggle" type="checkbox" checked class="accent-[#7A1116] w-4 h-4 rounded" onchange="toggleChakraRotation(this.checked)" />
+                Rotating Chakra
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-2 rounded-lg bg-[#7A1116] hover:bg-[#91171D] text-[#FFF9ED] text-xs font-medium cursor-pointer transition">
+                📤 Custom Ganesh ji Photo
+                <input id="inp-ganesh-file" type="file" accept="image/*" class="hidden" onchange="handleGaneshUpload(event)" />
+              </label>
+              <button type="button" onclick="resetGaneshPhoto()" class="px-3 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-medium cursor-pointer transition">
+                🔄 Reset Default
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 1C: Kalash Image Settings -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+                <span>🏺</span> कलश चित्र (Kalash Image)
+              </h3>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-stone-700 cursor-pointer">
+                <input id="inp-show-kalash" type="checkbox" checked class="accent-[#7A1116] w-4 h-4 rounded" onchange="toggleKalashVisibility(this.checked)" />
+                Show Kalash
+              </label>
+            </div>
+            <div class="flex items-center gap-3">
+              <!-- Active Kalash Thumbnail Preview -->
+              <div id="kalash-thumb-box" class="w-12 h-12 rounded-lg border border-[#C6932E]/60 bg-white flex items-center justify-center p-1 shrink-0 overflow-hidden shadow-sm">
+                <img id="kalash-thumb-img" src="" alt="Kalash Preview" class="w-full h-full object-contain hidden" />
+                <span id="kalash-thumb-default" class="text-2xl leading-none">🏺</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-2 rounded-lg bg-[#7A1116] hover:bg-[#91171D] text-[#FFF9ED] text-xs font-medium cursor-pointer transition">
+                  📤 Upload Kalash Image
+                  <input id="inp-kalash-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleKalashUpload(event)" />
+                </label>
+                <button type="button" onclick="resetKalashImage()" class="px-3 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-medium cursor-pointer transition">
+                  🔄 Reset to Default Kalash
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-stone-600">अपलोड की गई इमेज कार्ड के दोनों तरफ (बाएं और दाएं) कलश की जगह दिखेगी।</p>
+          </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-2 rounded-lg bg-[#7A1116] hover:bg-[#91171D] text-[#FFF9ED] text-xs font-medium cursor-pointer transition">
+                📤 Upload Photo
+                <input id="inp-photo-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" onclick="removePhoto()" class="px-3 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-medium cursor-pointer transition">
+                🗑️ Remove Photo
+              </button>
+            </div>
+            <p class="text-[11px] text-stone-600">नोट: अपलोड की गई फोटो केवल आपके डिवाइस में PNG डाउनलोड/प्रिंट के लिए दिखेगी।</p>
+          </div>
+
+          <!-- Section 2B: Background Music / Song -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+                <span>🎵</span> Background Music (गाना जोड़ें)
+              </h3>
+              <button type="button" id="editor-music-play-btn" onclick="toggleBackgroundMusic()" class="hidden px-2.5 py-1 rounded-lg bg-[#C6932E] hover:brightness-105 text-[#49070A] text-xs font-semibold transition cursor-pointer">
+                ▶️ Play
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3 py-2 rounded-lg bg-[#7A1116] hover:bg-[#91171D] text-[#FFF9ED] text-xs font-medium cursor-pointer transition">
+                🎶 My Music / Device se Song Chunein (MP3, WAV, M4A)
+                <input id="inp-song-file" type="file" accept="audio/*" class="hidden" onchange="handleSongUpload(event)" />
+              </label>
+              <button type="button" id="remove-song-btn" onclick="removeSong()" class="hidden px-3 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-medium cursor-pointer transition">
+                🗑️ Remove
+              </button>
+            </div>
+            <p id="selected-song-name" class="hidden text-xs font-semibold text-[#7A1116] truncate bg-white/80 px-2.5 py-1.5 rounded-lg border border-[#C6932E]/30"></p>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Direct Audio / MP3 URL (Link Share के लिए Optional)</label>
+              <input id="inp-song-url" type="url" placeholder="https://example.com/wedding-song.mp3" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" oninput="handleSongUrlInput(this.value)" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-stone-700">🔊 Volume:</span>
+              <input id="inp-song-volume" type="range" min="0" max="1" step="0.05" value="0.6" class="flex-1 accent-[#7A1116] cursor-pointer" oninput="updateMusicVolume(this.value)" />
+              <span id="volume-percent" class="text-[11px] font-medium text-stone-600 w-9 text-right">60%</span>
+            </div>
+            <p class="text-[11px] text-stone-600 leading-snug">
+              नोट: My Music / डिवाइस से चुना गया गाना Preview में बजेगा। Share Link के साथ गाना भेजने के लिए ऊपर Direct Audio/MP3 URL डालें।
+            </p>
+          </div>
+
+          <!-- Section 3: Groom (Var) Details -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>🤵</span> वर पक्ष (Bridegroom)
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">वर का नाम (Groom's Name)</label>
+              <input id="inp-groom-name" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">सुपुत्र: माता एवं पिता का नाम (Parents' Names)</label>
+              <input id="inp-groom-parents" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+          </div>
+
+          <!-- Section 4: Bride (Vadhu) Details -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>👰</span> वधू पक्ष (Bride)
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">वधू का नाम (Bride's Name)</label>
+              <input id="inp-bride-name" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">सुपुत्री: माता एवं पिता का नाम (Parents' Names)</label>
+              <input id="inp-bride-parents" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+          </div>
+
+          <!-- Section 5: Ceremonies & Shubh Lagan -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>🪔</span> शुभ लगन एवं वैवाहिक कार्यक्रम
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">हल्दी / मटकोर (दिनांक एवं समय)</label>
+              <input id="inp-haldi" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">बरात आगमन (दिनांक एवं समय)</label>
+              <input id="inp-barat" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">शुभ पाणिग्रहण / लगन (दिनांक एवं शुभ मुहूर्त)</label>
+              <input id="inp-lagan" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+          </div>
+
+          <!-- Section 6: Date & Venue -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>📍</span> विवाह तिथि एवं स्थल (Date & Venue)
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">विवाह तिथि एवं वार (Wedding Date & Day)</label>
+              <input id="inp-date" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">विवाह स्थल का पूरा पता (Venue Address)</label>
+              <textarea id="inp-venue" rows="2" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Google Maps लिंक (Optional)</label>
+              <input id="inp-map-url" type="url" placeholder="https://maps.google.com/..." class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+          </div>
+
+          <!-- Section 7: Family & Blessing -->
+          <div class="bg-[#F7ECDA]/70 p-3.5 rounded-xl border border-[#C6932E]/40 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#7A1116] flex items-center gap-1.5">
+              <span>💐</span> परिवार एवं संदेश (Family & Blessing)
+            </h3>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">दर्शनाभिलाषी (Darshanabhilashi)</label>
+              <input id="inp-darshan" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">विनीत (Vineet)</label>
+              <input id="inp-vineet" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">आशीर्वाद संदेश (Blessing Note)</label>
+              <input id="inp-note" type="text" class="w-full px-3 py-2 text-sm rounded-lg border border-[#C6932E]/60 bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1116]" />
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: Live Invitation Card Preview -->
+      <section id="preview-wrapper" class="lg:col-span-7 flex flex-col items-center">
+
+        <!-- Printable / Exportable Wedding Card Container -->
+        <div id="wedding-card" class="wedding-card-outer w-full max-w-[560px]">
+          <div class="gold-pattern-border">
+            <div class="wedding-card-inner text-center px-4 sm:px-8 pb-8 pt-0">
+
+              <!-- Decorative Mandala Watermarks -->
+              <svg class="mandala-bg -left-16 top-1/3 w-48 h-48 text-[#C6932E]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="50" cy="50" r="46" stroke-dasharray="3 3" />
+                <circle cx="50" cy="50" r="36" />
+                <circle cx="50" cy="50" r="24" stroke-dasharray="2 2" />
+                <path d="M50 4 L55 25 L75 15 L65 35 L86 40 L68 50 L86 60 L65 65 L75 85 L55 75 L50 96 L45 75 L25 85 L35 65 L14 60 L32 50 L14 40 L35 35 L25 15 L45 25 Z" />
+              </svg>
+              <svg class="mandala-bg -right-16 top-1/3 w-48 h-48 text-[#C6932E]" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="50" cy="50" r="46" stroke-dasharray="3 3" />
+                <circle cx="50" cy="50" r="36" />
+                <circle cx="50" cy="50" r="24" stroke-dasharray="2 2" />
+                <path d="M50 4 L55 25 L75 15 L65 35 L86 40 L68 50 L86 60 L65 65 L75 85 L55 75 L50 96 L45 75 L25 85 L35 65 L14 60 L32 50 L14 40 L35 35 L25 15 L45 25 Z" />
+              </svg>
+
+              <!-- Marigold Garland Top Banner (Inline SVG) -->
+              <div class="-mx-4 sm:-mx-8 mb-3 relative">
+                <svg class="w-full h-14 garland-top" viewBox="0 0 600 70" preserveAspectRatio="none">
+                  <path d="M0,0 L600,0 L600,26 Q450,62 300,24 Q150,62 0,26 Z" fill="#7A1116" />
+                  <path d="M0,26 Q150,62 300,24 Q450,62 600,26" fill="none" stroke="#F3D999" stroke-width="2.5" />
+                  <!-- Marigold Flowers Left Loop -->
+                  <g fill="#F58A07" stroke="#FFD166" stroke-width="1">
+                    <circle cx="28" cy="24" r="9" />
+                    <circle cx="58" cy="34" r="9.5" fill="#FFB703" />
+                    <circle cx="92" cy="40" r="9.5" />
+                    <circle cx="128" cy="44" r="10" fill="#FFB703" />
+                    <circle cx="164" cy="42" r="9.5" />
+                    <circle cx="200" cy="38" r="9.5" fill="#FFB703" />
+                    <circle cx="236" cy="32" r="9" />
+                    <circle cx="270" cy="26" r="8.5" fill="#FFB703" />
+                  </g>
+                  <!-- Marigold Flowers Right Loop -->
+                  <g fill="#F58A07" stroke="#FFD166" stroke-width="1">
+                    <circle cx="330" cy="26" r="8.5" fill="#FFB703" />
+                    <circle cx="364" cy="32" r="9" />
+                    <circle cx="400" cy="38" r="9.5" fill="#FFB703" />
+                    <circle cx="436" cy="42" r="9.5" />
+                    <circle cx="472" cy="44" r="10" fill="#FFB703" />
+                    <circle cx="508" cy="40" r="9.5" />
+                    <circle cx="542" cy="34" r="9.5" fill="#FFB703" />
+                    <circle cx="572" cy="24" r="9" />
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Shared SVG Gradients for Kalash -->
+              <svg width="0" height="0" class="absolute" aria-hidden="true">
+                <defs>
+                  <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F7DF9C" />
+                    <stop offset="50%" stop-color="#D4A449" />
+                    <stop offset="100%" stop-color="#A67418" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <!-- Symmetrical Header Row: Left Kalash | Center Ganesha | Right Kalash -->
+              <div class="flex items-center justify-between gap-2 sm:gap-4 px-1 sm:px-3 mt-1">
+                <!-- Left Kalash Container (Default SVG or Custom Uploaded Image) -->
+                <div id="kalash-left" class="w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center shrink-0">
+                  <svg id="kalash-left-svg" class="w-11 h-12 sm:w-12 sm:h-14 drop-shadow-sm" viewBox="0 0 64 72">
+                    <path d="M32 6 C26 16, 20 18, 22 24 L42 24 C44 18, 38 16, 32 6 Z" fill="#8B4513" />
+                    <path d="M18 22 C10 14, 14 26, 24 26 Z" fill="#2D6A4F" />
+                    <path d="M46 22 C54 14, 50 26, 40 26 Z" fill="#2D6A4F" />
+                    <path d="M22 24 L42 24 L46 30 L18 30 Z" fill="#D4A449" />
+                    <ellipse cx="32" cy="46" rx="18" ry="18" fill="url(#goldGrad)" stroke="#8F6315" stroke-width="1.5" />
+                    <path d="M24 46 L40 46 M32 38 L32 54" stroke="#7A1116" stroke-width="2" stroke-linecap="round" />
+                    <rect x="20" y="61" width="24" height="5" rx="2" fill="#C6932E" />
+                  </svg>
+                  <img id="kalash-left-img" src="" alt="कलश" class="w-full h-full object-contain hidden select-none pointer-events-none" style="mix-blend-mode: multiply;" />
+                </div>
+
+                <!-- Center Realistic Ganesha Emblem with Rotating Golden Chakra -->
+                <div class="flex flex-col items-center">
+                  <div class="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center mb-1">
+                    <!-- Rotating Ornate Golden Chakra / Halo SVG -->
+                    <svg id="ganesh-chakra-svg" class="chakra-halo absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <radialGradient id="haloGlow" cx="50%" cy="50%" r="50%">
+                          <stop offset="0%" stop-color="#F7DF9C" stop-opacity="0.55" />
+                          <stop offset="65%" stop-color="#C6932E" stop-opacity="0.22" />
+                          <stop offset="100%" stop-color="#C6932E" stop-opacity="0" />
+                        </radialGradient>
+                      </defs>
+                      <!-- Soft Golden Aura Base -->
+                      <circle cx="60" cy="60" r="56" fill="url(#haloGlow)" />
+                      <!-- Outer Dotted & Solid Rings -->
+                      <circle cx="60" cy="60" r="54" stroke="#C6932E" stroke-width="1" stroke-dasharray="2 3" opacity="0.85" />
+                      <circle cx="60" cy="60" r="48" stroke="#D4A449" stroke-width="1.2" opacity="0.9" />
+                      <!-- Sunburst Rays -->
+                      <g stroke="#C6932E" stroke-width="1.2" stroke-linecap="round" opacity="0.85">
+                        <line x1="60" y1="2" x2="60" y2="12" />
+                        <line x1="60" y1="108" x2="60" y2="118" />
+                        <line x1="2" y1="60" x2="12" y2="60" />
+                        <line x1="108" y1="60" x2="118" y2="60" />
+                        <line x1="19" y1="19" x2="26" y2="26" />
+                        <line x1="94" y1="94" x2="101" y2="101" />
+                        <line x1="19" y1="101" x2="26" y2="94" />
+                        <line x1="94" y1="26" x2="101" y2="19" />
+                      </g>
+                      <!-- Delicate Lotus Petals Ring -->
+                      <g fill="#F3D999" fill-opacity="0.45" stroke="#B88422" stroke-width="0.9">
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(0 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(30 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(60 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(90 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(120 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(150 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(180 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(210 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(240 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(270 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(300 60 60)" />
+                        <path d="M60 12 Q65 24 60 32 Q55 24 60 12 Z" transform="rotate(330 60 60)" />
+                      </g>
+                      <!-- Inner Ornate Circle -->
+                      <circle cx="60" cy="60" r="34" stroke="#C6932E" stroke-width="1" stroke-dasharray="4 2" opacity="0.8" />
+                    </svg>
+                    <!-- Realistic Lord Ganesha Portrait Image -->
+                    <img id="card-ganesh-img" src="14b6a6f0.png" alt="श्री गणेश जी" class="ganesh-aura relative z-10 w-[78%] h-[78%] object-contain rounded-full select-none pointer-events-none" />
+                  </div>
+                </div>
+
+                <!-- Right Kalash Container (Default SVG or Custom Uploaded Image) -->
+                <div id="kalash-right" class="w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center shrink-0">
+                  <svg id="kalash-right-svg" class="w-11 h-12 sm:w-12 sm:h-14 drop-shadow-sm" viewBox="0 0 64 72">
+                    <path d="M32 6 C26 16, 20 18, 22 24 L42 24 C44 18, 38 16, 32 6 Z" fill="#8B4513" />
+                    <path d="M18 22 C10 14, 14 26, 24 26 Z" fill="#2D6A4F" />
+                    <path d="M46 22 C54 14, 50 26, 40 26 Z" fill="#2D6A4F" />
+                    <path d="M22 24 L42 24 L46 30 L18 30 Z" fill="#D4A449" />
+                    <ellipse cx="32" cy="46" rx="18" ry="18" fill="url(#goldGrad)" stroke="#8F6315" stroke-width="1.5" />
+                    <path d="M24 46 L40 46 M32 38 L32 54" stroke="#7A1116" stroke-width="2" stroke-linecap="round" />
+                    <rect x="20" y="61" width="24" height="5" rx="2" fill="#C6932E" />
+                  </svg>
+                  <img id="kalash-right-img" src="" alt="कलश" class="w-full h-full object-contain hidden select-none pointer-events-none" style="mix-blend-mode: multiply;" />
+                </div>
+              </div>
+
+              <!-- Mantra & Main Heading -->
+              <p id="card-mantra" class="font-hindi text-xs sm:text-sm font-semibold text-[#7A1116] tracking-wider mt-1">
+                ॥ श्री गणेशाय नमः ॥
+              </p>
+              <h2 id="card-title" class="font-hindi-title text-2xl sm:text-3xl text-[#7A1116] mt-0.5 tracking-wide">
+                ॥ शुभ विवाह ॥
+              </h2>
+
+              <!-- Optional Couple Photo Frame -->
+              <div id="card-photo-container" class="my-3 flex justify-center">
+                <div class="photo-frame w-36 h-44 sm:w-40 sm:h-48 rounded-xl overflow-hidden flex items-center justify-center relative">
+                  <img id="card-photo-img" src="" alt="वर-वधू का चित्र" class="w-full h-full object-cover hidden" />
+                  <div id="card-photo-placeholder" class="text-center px-3 text-[#7A1116]/75 font-hindi text-xs">
+                    <span class="block text-2xl mb-1">👩‍❤️‍👨</span>
+                    [वर-वधू का चित्र /<br />Photo Space]
+                  </div>
+                </div>
+              </div>
+
+              <!-- Groom (Var) Section -->
+              <div class="mt-3">
+                <p class="text-xs font-bold text-[#9C6B19] uppercase tracking-wider mb-0.5">वर (Bridegroom)</p>
+                <p id="card-groom-name" class="font-hindi-title text-2xl sm:text-[26px] text-[#7A1116]">
+                  चि. राहुल शर्मा
+                </p>
+                <p class="font-hindi text-xs sm:text-sm text-stone-700 mt-0.5">
+                  <span class="font-semibold text-[#580A0E]">सुपुत्र:</span>
+                  <span id="card-groom-parents">श्रीमती सुनीता देवी एवं श्री राजेश शर्मा</span>
+                </p>
+              </div>
+
+              <!-- Ornate Weds Badge -->
+              <div class="gold-divider my-3">
+                <span class="px-4 py-1 rounded-full bg-gradient-to-r from-[#7A1116] to-[#98181E] text-[#F3D999] border border-[#C6932E] text-xs font-semibold shadow-sm font-hindi">
+                  संग (Weds) परिणय सूत्र
+                </span>
+              </div>
+
+              <!-- Bride (Vadhu) Section -->
+              <div>
+                <p class="text-xs font-bold text-[#9C6B19] uppercase tracking-wider mb-0.5">वधू (Bride)</p>
+                <p id="card-bride-name" class="font-hindi-title text-2xl sm:text-[26px] text-[#7A1116]">
+                  आयु. प्रिया वर्मा
+                </p>
+                <p class="font-hindi text-xs sm:text-sm text-stone-700 mt-0.5">
+                  <span class="font-semibold text-[#580A0E]">सुपुत्री:</span>
+                  <span id="card-bride-parents">श्रीमती अनिता देवी एवं श्री अशोक वर्मा</span>
+                </p>
+              </div>
+
+              <!-- Ceremonies & Auspicious Muhurat -->
+              <div class="mt-5 pt-4 border-t border-dashed border-[#C6932E]/70">
+                <h3 class="font-hindi text-sm sm:text-base font-bold text-[#7A1116] mb-2.5">
+                  शुभ लगन एवं वैवाहिक कार्यक्रम
+                </h3>
+                <div class="bg-[#F7ECDA]/65 border border-[#C6932E]/40 rounded-xl px-4 py-3 text-left sm:text-center space-y-1.5 font-hindi text-xs sm:text-sm text-stone-800">
+                  <p><span class="font-bold text-[#7A1116]">हल्दी / मटकोर:</span> <span id="card-haldi">20 फरवरी 2027, प्रातः 10:00 बजे</span></p>
+                  <p><span class="font-bold text-[#7A1116]">बरात आगमन:</span> <span id="card-barat">21 फरवरी 2027, सायं 06:00 बजे</span></p>
+                  <p><span class="font-bold text-[#7A1116]">शुभ पाणिग्रहण / लगन:</span> <span id="card-lagan">21 फरवरी 2027, रात्रि 09:30 बजे</span></p>
+                </div>
+              </div>
+
+              <!-- Main Wedding Date & Venue -->
+              <div class="mt-4 grid grid-cols-1 gap-3">
+                <div class="bg-gradient-to-r from-[#7A1116]/5 via-[#C6932E]/15 to-[#7A1116]/5 rounded-xl py-2.5 px-4 border border-[#C6932E]/40">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-[#9C6B19]">विवाह तिथि (Wedding Date)</p>
+                  <p id="card-date" class="font-hindi text-sm sm:text-base font-bold text-[#7A1116] mt-0.5">
+                    रविवार, 21 फरवरी 2027
+                  </p>
+                </div>
+
+                <div class="px-2">
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-[#9C6B19]">विवाह स्थल (Venue)</p>
+                  <p id="card-venue" class="font-hindi text-xs sm:text-sm font-semibold text-stone-800 mt-0.5 leading-relaxed">
+                    रॉयल पैलेस मैरिज गार्डन, मुख्य मार्ग, बसना, जिला महासमुंद (छ.ग.)
+                  </p>
+                  <a id="card-map-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-full bg-[#7A1116] text-[#F3D999] text-xs font-medium hover:bg-[#580A0E] transition no-print">
+                    <span>📍</span> Google Maps पर रास्ता देखें
+                  </a>
+                </div>
+              </div>
+
+              <!-- Family & Blessing Footer -->
+              <div class="mt-5 pt-3 border-t border-[#C6932E]/50 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs font-hindi">
+                <div class="text-center sm:text-left space-y-0.5 text-stone-800">
+                  <p><span class="font-bold text-[#7A1116]">दर्शनाभिलाषी:</span> <span id="card-darshan">समस्त शर्मा एवं वर्मा परिवार</span></p>
+                  <p><span class="font-bold text-[#7A1116]">विनीत:</span> <span id="card-vineet">समस्त परिवार एवं मित्रगण</span></p>
+                </div>
+                <div class="text-center sm:text-right max-w-[190px]">
+                  <p id="card-note" class="font-semibold text-[#7A1116] leading-snug">
+                    कृपया पधारकर वर-वधू को अपना आशीर्वाद प्रदान करें।
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Helper Text under Card -->
+        <p id="helper-tip" class="no-print text-xs text-[#F3D999]/75 mt-4 text-center">
+          💡 Tip: Details भरने के बाद <strong>"Share Link"</strong> या <strong>"WhatsApp"</strong> से कार्ड शेयर करें।
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Default realistic Hindi/English wedding invitation values
+    const DEFAULTS = {
+      mantra: "॥ श्री गणेशाय नमः ॥",
+      title: "॥ शुभ विवाह ॥",
+      groomName: "चि. राहुल शर्मा",
+      groomParents: "श्रीमती सुनीता देवी एवं श्री राजेश शर्मा",
+      brideName: "आयु. प्रिया वर्मा",
+      brideParents: "श्रीमती अनिता देवी एवं श्री अशोक वर्मा",
+      haldi: "20 फरवरी 2027, प्रातः 10:00 बजे",
+      barat: "21 फरवरी 2027, सायं 06:00 बजे",
+      lagan: "21 फरवरी 2027, रात्रि 09:30 बजे",
+      date: "रविवार, 21 फरवरी 2027",
+      venue: "रॉयल पैलेस मैरिज गार्डन, मुख्य मार्ग, बसना, जिला महासमुंद (छ.ग.)",
+      mapUrl: "",
+      darshan: "समस्त शर्मा एवं वर्मा परिवार",
+      vineet: "समस्त परिवार एवं मित्रगण",
+      note: "कृपया पधारकर वर-वधू को अपना आशीर्वाद प्रदान करें।",
+      songUrl: ""
+    };
+
+    // Map between input element IDs, card display IDs, and URL query keys
+    const FIELD_MAP = [
+      { key: "mantra", inp: "inp-mantra", out: "card-mantra" },
+      { key: "title", inp: "inp-title", out: "card-title" },
+      { key: "groomName", inp: "inp-groom-name", out: "card-groom-name" },
+      { key: "groomParents", inp: "inp-groom-parents", out: "card-groom-parents" },
+      { key: "brideName", inp: "inp-bride-name", out: "card-bride-name" },
+      { key: "brideParents", inp: "inp-bride-parents", out: "card-bride-parents" },
+      { key: "haldi", inp: "inp-haldi", out: "card-haldi" },
+      { key: "barat", inp: "inp-barat", out: "card-barat" },
+      { key: "lagan", inp: "inp-lagan", out: "card-lagan" },
+      { key: "date", inp: "inp-date", out: "card-date" },
+      { key: "venue", inp: "inp-venue", out: "card-venue" },
+      { key: "darshan", inp: "inp-darshan", out: "card-darshan" },
+      { key: "vineet", inp: "inp-vineet", out: "card-vineet" },
+      { key: "note", inp: "inp-note", out: "card-note" }
+    ];
+
+    let isViewOnly = false;
+    let mobileActiveTab = "edit";
+    let localSongObjectUrl = null;
+    let currentSongTitle = "";
+    let hasSongLoaded = false;
+    let isAudioPlaying = false;
+    let sharedAutoplayTriggered = false;
+    const DEFAULT_GANESH_SRC = "14b6a6f0.png";
+
+    // --- Ganesh ji Settings Handlers ---
+    function toggleChakraRotation(isEnabled) {
+      const chakra = document.getElementById("ganesh-chakra-svg");
+      if (!chakra) return;
+      if (isEnabled) {
+        chakra.classList.remove("chakra-paused");
+      } else {
+        chakra.classList.add("chakra-paused");
+      }
+    }
+
+    function handleGaneshUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById("card-ganesh-img");
+        if (img) img.src = e.target.result;
+        showToast("कस्टम गणेश जी की फोटो लग गई!", "🕉️");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetGaneshPhoto() {
+      const img = document.getElementById("card-ganesh-img");
+      if (img) img.src = DEFAULT_GANESH_SRC;
+      document.getElementById("inp-ganesh-file").value = "";
+      showToast("डिफ़ॉल्ट गणेश जी की फोटो वापस सेट हो गई।", "🔄");
+    }
+
+    // --- Kalash Image Settings Handlers ---
+    function toggleKalashVisibility(isVisible) {
+      const leftEl = document.getElementById("kalash-left");
+      const rightEl = document.getElementById("kalash-right");
+      if (leftEl) leftEl.classList.toggle("hidden", !isVisible);
+      if (rightEl) rightEl.classList.toggle("hidden", !isVisible);
+    }
+
+    function handleKalashUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+
+        // Update left Kalash (if present in DOM)
+        const leftSvg = document.getElementById("kalash-left-svg");
+        const leftImg = document.getElementById("kalash-left-img");
+        if (leftSvg) leftSvg.classList.add("hidden");
+        if (leftImg) {
+          leftImg.src = dataUrl;
+          leftImg.classList.remove("hidden");
+        }
+
+        // Update right Kalash
+        const rightSvg = document.getElementById("kalash-right-svg");
+        const rightImg = document.getElementById("kalash-right-img");
+        if (rightSvg) rightSvg.classList.add("hidden");
+        if (rightImg) {
+          rightImg.src = dataUrl;
+          rightImg.classList.remove("hidden");
+        }
+
+        // Update thumbnail preview in editor
+        const thumbImg = document.getElementById("kalash-thumb-img");
+        const thumbDefault = document.getElementById("kalash-thumb-default");
+        if (thumbImg) {
+          thumbImg.src = dataUrl;
+          thumbImg.classList.remove("hidden");
+        }
+        if (thumbDefault) thumbDefault.classList.add("hidden");
+
+        // Ensure Kalash is visible after upload
+        const toggle = document.getElementById("inp-show-kalash");
+        if (toggle) toggle.checked = true;
+        toggleKalashVisibility(true);
+
+        showToast("कस्टम कलश इमेज कार्ड में लग गई!", "🏺");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetKalashImage() {
+      const leftSvg = document.getElementById("kalash-left-svg");
+      const leftImg = document.getElementById("kalash-left-img");
+      if (leftSvg) leftSvg.classList.remove("hidden");
+      if (leftImg) {
+        leftImg.src = "";
+        leftImg.classList.add("hidden");
+      }
+
+      const rightSvg = document.getElementById("kalash-right-svg");
+      const rightImg = document.getElementById("kalash-right-img");
+      if (rightSvg) rightSvg.classList.remove("hidden");
+      if (rightImg) {
+        rightImg.src = "";
+        rightImg.classList.add("hidden");
+      }
+
+      const thumbImg = document.getElementById("kalash-thumb-img");
+      const thumbDefault = document.getElementById("kalash-thumb-default");
+      if (thumbImg) {
+        thumbImg.src = "";
+        thumbImg.classList.add("hidden");
+      }
+      if (thumbDefault) thumbDefault.classList.remove("hidden");
+
+      const fileInput = document.getElementById("inp-kalash-file");
+      if (fileInput) fileInput.value = "";
+
+      showToast("डिफ़ॉल्ट गोल्डन कलश वापस सेट हो गया।", "🔄");
+    }
+
+    // Populate fields from URL parameters (if present) or defaults
+    function initApp() {
+      const params = new URLSearchParams(window.location.search);
+      const hasSharedParams = FIELD_MAP.some(f => params.has(f.key));
+
+      FIELD_MAP.forEach(({ key, inp, out }) => {
+        const val = params.get(key) || DEFAULTS[key];
+        const inputEl = document.getElementById(inp);
+        const outEl = document.getElementById(out);
+        if (inputEl) inputEl.value = val;
+        if (outEl) outEl.textContent = val;
+
+        inputEl.addEventListener("input", () => {
+          outEl.textContent = inputEl.value || "—";
+        });
+      });
+
+      // Load optional Map URL & Song URL from shared link
+      const sharedMapUrl = params.get("mapUrl") || "";
+      document.getElementById("inp-map-url").value = sharedMapUrl;
+      updateMapLink(sharedMapUrl);
+      document.getElementById("inp-map-url").addEventListener("input", (e) => updateMapLink(e.target.value));
+
+      const sharedSongUrl = params.get("songUrl") || "";
+      if (sharedSongUrl) {
+        document.getElementById("inp-song-url").value = sharedSongUrl;
+        loadAudioSource(sharedSongUrl, "Wedding Song", false);
+      }
+
+      // Wire photo upload & visibility toggle
+      document.getElementById("inp-photo-file").addEventListener("change", handlePhotoUpload);
+      document.getElementById("inp-show-photo").addEventListener("change", (e) => {
+        document.getElementById("card-photo-container").classList.toggle("hidden", !e.target.checked);
+      });
+
+      // Initial audio volume
+      const bgAudio = document.getElementById("bg-audio");
+      bgAudio.volume = parseFloat(document.getElementById("inp-song-volume").value) || 0.6;
+      bgAudio.addEventListener("play", () => { isAudioPlaying = true; updateMusicUI(); });
+      bgAudio.addEventListener("pause", () => { isAudioPlaying = false; updateMusicUI(); });
+
+      // If opened from a shared link, strictly hide all editing, sharing, download & print controls
+      if (hasSharedParams) {
+        enableStrictSharedView();
+      } else {
+        updateMobileView();
+      }
+    }
+
+    function enableStrictSharedView() {
+      isViewOnly = true;
+      document.getElementById("app-header").classList.add("hidden");
+      document.getElementById("shared-banner").classList.add("hidden");
+      document.getElementById("shared-share-bar").classList.remove("hidden");
+      document.getElementById("editor-panel").classList.add("hidden");
+      document.getElementById("mobile-tabs").classList.add("hidden");
+      document.getElementById("helper-tip").classList.add("hidden");
+
+      const previewWrapper = document.getElementById("preview-wrapper");
+      previewWrapper.classList.remove("hidden", "lg:col-span-7");
+      previewWrapper.classList.add("lg:col-span-12", "justify-center", "py-2");
+
+      // Hide photo frame in shared view if there is no uploaded photo (since uploaded photo isn't in URL)
+      const photoImg = document.getElementById("card-photo-img");
+      if (!photoImg.src || photoImg.classList.contains("hidden")) {
+        document.getElementById("card-photo-container").classList.add("hidden");
+      }
+
+      // Show music controls in shared view and auto-start gently on first click/tap anywhere
+      if (hasSongLoaded) {
+        document.getElementById("shared-music-btn").classList.remove("hidden");
+        document.getElementById("floating-music-btn").classList.remove("hidden");
+        showToast("गाना सुनने के लिए कार्ड पर कहीं भी टैप करें या Play दबाएं।", "🎵");
+
+        const autoPlayOnce = () => {
+          if (sharedAutoplayTriggered || !hasSongLoaded) return;
+          sharedAutoplayTriggered = true;
+          const bgAudio = document.getElementById("bg-audio");
+          if (bgAudio.paused) {
+            bgAudio.play().catch(() => {});
+          }
+          document.removeEventListener("click", autoPlayOnce);
+          document.removeEventListener("touchstart", autoPlayOnce);
+        };
+        document.addEventListener("click", autoPlayOnce, { passive: true });
+        document.addEventListener("touchstart", autoPlayOnce, { passive: true });
+      }
+    }
+
+    // --- Background Music Handlers ---
+    function loadAudioSource(src, title, autoPlay = false) {
+      const bgAudio = document.getElementById("bg-audio");
+      bgAudio.src = src;
+      bgAudio.load();
+      hasSongLoaded = true;
+      currentSongTitle = title || "Wedding Song";
+
+      const nameEl = document.getElementById("selected-song-name");
+      nameEl.textContent = "🎵 " + currentSongTitle;
+      nameEl.classList.remove("hidden");
+      document.getElementById("remove-song-btn").classList.remove("hidden");
+      document.getElementById("editor-music-play-btn").classList.remove("hidden");
+      document.getElementById("floating-music-btn").classList.remove("hidden");
+
+      updateMusicUI();
+
+      if (autoPlay) {
+        bgAudio.play().catch(() => {
+          showToast("गाना लोड हो गया! बजाने के लिए Play दबाएं।", "🎵");
+        });
+      }
+    }
+
+    function handleSongUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (localSongObjectUrl) {
+        URL.revokeObjectURL(localSongObjectUrl);
+      }
+      localSongObjectUrl = URL.createObjectURL(file);
+      loadAudioSource(localSongObjectUrl, file.name, true);
+      showToast("गाना My Music से जुड़ गया!", "🎶");
+    }
+
+    function handleSongUrlInput(url) {
+      const cleanUrl = url.trim();
+      if (cleanUrl && (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://"))) {
+        if (localSongObjectUrl) {
+          URL.revokeObjectURL(localSongObjectUrl);
+          localSongObjectUrl = null;
+        }
+        document.getElementById("inp-song-file").value = "";
+        loadAudioSource(cleanUrl, "Direct Audio URL Song", false);
+      } else if (!cleanUrl && !localSongObjectUrl) {
+        removeSong(true);
+      }
+    }
+
+    function removeSong(silent = false) {
+      const bgAudio = document.getElementById("bg-audio");
+      bgAudio.pause();
+      bgAudio.removeAttribute("src");
+      bgAudio.load();
+
+      if (localSongObjectUrl) {
+        URL.revokeObjectURL(localSongObjectUrl);
+        localSongObjectUrl = null;
+      }
+
+      hasSongLoaded = false;
+      isAudioPlaying = false;
+      currentSongTitle = "";
+      document.getElementById("inp-song-file").value = "";
+      document.getElementById("inp-song-url").value = "";
+      document.getElementById("selected-song-name").classList.add("hidden");
+      document.getElementById("remove-song-btn").classList.add("hidden");
+      document.getElementById("editor-music-play-btn").classList.add("hidden");
+      document.getElementById("floating-music-btn").classList.add("hidden");
+      document.getElementById("shared-music-btn").classList.add("hidden");
+      updateMusicUI();
+
+      if (!silent) showToast("गाना हटा दिया गया।", "🗑️");
+    }
+
+    function toggleBackgroundMusic() {
+      if (!hasSongLoaded) return;
+      const bgAudio = document.getElementById("bg-audio");
+      if (bgAudio.paused) {
+        bgAudio.play().catch(() => {
+          showToast("ऑडियो प्ले नहीं हो सका। लिंक या फाइल जांचें।", "⚠️");
+        });
+      } else {
+        bgAudio.pause();
+      }
+    }
+
+    function updateMusicVolume(val) {
+      const bgAudio = document.getElementById("bg-audio");
+      const v = parseFloat(val);
+      bgAudio.volume = isNaN(v) ? 0.6 : v;
+      document.getElementById("volume-percent").textContent = Math.round(bgAudio.volume * 100) + "%";
+    }
+
+    function updateMusicUI() {
+      const floatingBtn = document.getElementById("floating-music-btn");
+      const floatingLabel = document.getElementById("floating-music-label");
+      const editorPlayBtn = document.getElementById("editor-music-play-btn");
+      const sharedIcon = document.getElementById("shared-music-icon");
+      const sharedText = document.getElementById("shared-music-text");
+
+      if (isAudioPlaying) {
+        floatingBtn.classList.add("music-playing");
+        floatingLabel.textContent = currentSongTitle ? currentSongTitle : "Playing...";
+        editorPlayBtn.textContent = "⏸️ Pause";
+        sharedIcon.textContent = "⏸️";
+        sharedText.textContent = "Mute";
+      } else {
+        floatingBtn.classList.remove("music-playing");
+        floatingLabel.textContent = "Play Music";
+        editorPlayBtn.textContent = "▶️ Play";
+        sharedIcon.textContent = "🎵";
+        sharedText.textContent = "Play";
+      }
+    }
+
+    function updateMapLink(url) {
+      const link = document.getElementById("card-map-link");
+      if (url && (url.startsWith("http://") || url.startsWith("https://"))) {
+        link.href = url;
+        link.classList.remove("hidden");
+      } else {
+        link.classList.add("hidden");
+      }
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById("card-photo-img");
+        const placeholder = document.getElementById("card-photo-placeholder");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+        document.getElementById("inp-show-photo").checked = true;
+        document.getElementById("card-photo-container").classList.remove("hidden");
+        showToast("फोटो कार्ड में जोड़ दी गई है!", "🖼️");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      const img = document.getElementById("card-photo-img");
+      const placeholder = document.getElementById("card-photo-placeholder");
+      img.src = "";
+      img.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      document.getElementById("inp-photo-file").value = "";
+      showToast("फोटो हटा दी गई।", "🗑️");
+    }
+
+    function resetToDefaults() {
+      FIELD_MAP.forEach(({ key, inp, out }) => {
+        document.getElementById(inp).value = DEFAULTS[key];
+        document.getElementById(out).textContent = DEFAULTS[key];
+      });
+      document.getElementById("inp-map-url").value = "";
+      updateMapLink("");
+      removePhoto();
+      document.getElementById("inp-show-photo").checked = true;
+      document.getElementById("card-photo-container").classList.remove("hidden");
+      showToast("डिफ़ॉल्ट विवरण वापस सेट हो गया।", "🔄");
+    }
+
+    // View-Only vs Edit Mode Toggle
+    function setViewOnlyMode(viewOnly) {
+      isViewOnly = viewOnly;
+      const editorPanel = document.getElementById("editor-panel");
+      const previewWrapper = document.getElementById("preview-wrapper");
+      const mobileTabs = document.getElementById("mobile-tabs");
+      const toggleText = document.getElementById("toggle-mode-text");
+      const toggleIcon = document.getElementById("toggle-mode-icon");
+
+      if (isViewOnly) {
+        editorPanel.classList.add("hidden");
+        previewWrapper.classList.remove("hidden", "lg:col-span-7");
+        previewWrapper.classList.add("lg:col-span-12");
+        mobileTabs.classList.add("hidden");
+        toggleText.textContent = "Edit Card";
+        toggleIcon.textContent = "✏️";
+      } else {
+        editorPanel.classList.remove("hidden");
+        previewWrapper.classList.remove("lg:col-span-12");
+        previewWrapper.classList.add("lg:col-span-7");
+        mobileTabs.classList.remove("hidden");
+        toggleText.textContent = "Preview Only";
+        toggleIcon.textContent = "👁️";
+        updateMobileView();
+      }
+    }
+
+    function toggleViewMode() {
+      setViewOnlyMode(!isViewOnly);
+    }
+
+    function enableEditModeFromShared() {
+      document.getElementById("shared-banner").classList.add("hidden");
+      setViewOnlyMode(false);
+    }
+
+    // Mobile Tab Switcher
+    function switchMobileTab(tab) {
+      mobileActiveTab = tab;
+      updateMobileView();
+    }
+
+    function updateMobileView() {
+      if (isViewOnly) return;
+      const isDesktop = window.innerWidth >= 1024;
+      const editor = document.getElementById("editor-panel");
+      const preview = document.getElementById("preview-wrapper");
+      const tabEdit = document.getElementById("tab-edit-btn");
+      const tabPreview = document.getElementById("tab-preview-btn");
+
+      if (isDesktop) {
+        editor.classList.remove("hidden");
+        preview.classList.remove("hidden");
+        return;
+      }
+
+      if (mobileActiveTab === "edit") {
+        editor.classList.remove("hidden");
+        preview.classList.add("hidden");
+        tabEdit.className = "flex-1 py-2.5 text-sm font-semibold text-[#F3D999] bg-[#7A1116] border-b-2 border-[#F3D999] cursor-pointer";
+        tabPreview.className = "flex-1 py-2.5 text-sm font-medium text-[#F7ECDA]/80 cursor-pointer";
+      } else {
+        editor.classList.add("hidden");
+        preview.classList.remove("hidden");
+        tabPreview.className = "flex-1 py-2.5 text-sm font-semibold text-[#F3D999] bg-[#7A1116] border-b-2 border-[#F3D999] cursor-pointer";
+        tabEdit.className = "flex-1 py-2.5 text-sm font-medium text-[#F7ECDA]/80 cursor-pointer";
+      }
+    }
+
+    window.addEventListener("resize", updateMobileView);
+
+    // Build Shareable URL containing all form data
+    function buildShareURL() {
+      const url = new URL(window.location.href.split("?")[0]);
+      FIELD_MAP.forEach(({ key, inp }) => {
+        const val = document.getElementById(inp).value.trim();
+        if (val) url.searchParams.set(key, val);
+      });
+      const mapUrl = document.getElementById("inp-map-url").value.trim();
+      if (mapUrl) url.searchParams.set("mapUrl", mapUrl);
+      const songUrl = document.getElementById("inp-song-url").value.trim();
+      if (songUrl) url.searchParams.set("songUrl", songUrl);
+      return url.toString();
+    }
+
+    // Copy Share Link using execCommand for iframe compatibility
+    function copyShareLink() {
+      const shareUrl = buildShareURL();
+      const tempInput = document.createElement("textarea");
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast("Share Link कॉपी हो गया! अब इसे WhatsApp पर भेजें।", "🔗");
+      } catch (err) {
+        showToast("Link कॉपी नहीं हो सका।", "⚠️");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Share directly on WhatsApp with formatted message + link
+    function shareOnWhatsApp() {
+      const groom = document.getElementById("inp-groom-name").value.trim();
+      const bride = document.getElementById("inp-bride-name").value.trim();
+      const date = document.getElementById("inp-date").value.trim();
+      const venue = document.getElementById("inp-venue").value.trim();
+      const link = buildShareURL();
+
+      const msg =
+        `॥ श्री गणेशाय नमः ॥\n` +
+        `सप्रेम नमस्कार,\n\n` +
+        `आपको हमारे परिवार के शुभ विवाह में सादर आमंत्रित किया जाता है।\n\n` +
+        `🤵 *वर:* ${groom}\n` +
+        `संग\n` +
+        `👰 *वधू:* ${bride}\n\n` +
+        `📅 *दिनांक:* ${date}\n` +
+        `📍 *स्थल:* ${venue}\n\n` +
+        `👇 *निमंत्रण पत्र देखने के लिए लिंक खोलें:*\n${link}`;
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    // Download the Wedding Card as a high-quality PNG image
+    function downloadCardPNG() {
+      const card = document.getElementById("wedding-card");
+      showToast("PNG इमेज तैयार हो रही है...", "⏳");
+
+      html2canvas(card, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#630C10"
+      }).then(canvas => {
+        const link = document.createElement("a");
+        const groom = document.getElementById("inp-groom-name").value.replace(/\s+/g, "_") || "groom";
+        const bride = document.getElementById("inp-bride-name").value.replace(/\s+/g, "_") || "bride";
+        link.download = `Wedding_Card_${groom}_${bride}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("शादी का कार्ड PNG में डाउनलोड हो गया!", "📥");
+      }).catch(() => {
+        showToast("इमेज डाउनलोड करने में समस्या आई। Print/PDF का उपयोग करें।", "⚠️");
+      });
+    }
+
+    window.addEventListener("load", initApp);
+  </script>
+</body>
+</html>
+```
