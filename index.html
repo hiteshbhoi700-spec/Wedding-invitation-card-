@@ -215,6 +215,30 @@
         print-color-adjust: exact;
       }
     }
+
+    /* Strict Shared View-Only Mode CSS */
+    body.shared-view-only #app-header,
+    body.shared-view-only #edit-header,
+    body.shared-view-only #editor-panel,
+    body.shared-view-only #mobile-tabs,
+    body.shared-view-only #shared-banner,
+    body.shared-view-only #create-own-banner,
+    body.shared-view-only #helper-tip,
+    body.shared-view-only #toggle-mode-btn,
+    body.shared-view-only #workspace-grid aside {
+      display: none !important;
+    }
+    body.shared-view-only #shared-share-bar {
+      display: block !important;
+    }
+    body.shared-view-only #preview-wrapper {
+      display: flex !important;
+      grid-column: span 12 / span 12 !important;
+      justify-content: center !important;
+      width: 100% !important;
+      padding-top: 0.5rem !important;
+      padding-bottom: 1rem !important;
+    }
   </style>
 </head>
 <body class="min-h-screen text-stone-900">
@@ -936,74 +960,73 @@
       const leftImg = document.getElementById("kalash-left-img");
       if (leftSvg) leftSvg.classList.remove("hidden");
       if (leftImg) {
-        leftImg.src = "";
-        leftImg.classList.add("hidden");
-      }
-
-      const rightSvg = document.getElementById("kalash-right-svg");
-      const rightImg = document.getElementById("kalash-right-img");
-      if (rightSvg) rightSvg.classList.remove("hidden");
-      if (rightImg) {
-        rightImg.src = "";
-        rightImg.classList.add("hidden");
-      }
-
-      const thumbImg = document.getElementById("kalash-thumb-img");
-      const thumbDefault = document.getElementById("kalash-thumb-default");
-      if (thumbImg) {
-        thumbImg.src = "";
-        thumbImg.classList.add("hidden");
-      }
-      if (thumbDefault) thumbDefault.classList.remove("hidden");
-
-      const fileInput = document.getElementById("inp-kalash-file");
-      if (fileInput) fileInput.value = "";
-
-      showToast("डिफ़ॉल्ट गोल्डन कलश वापस सेट हो गया।", "🔄");
-    }
-
-    // Populate fields from URL parameters (if present) or defaults
+    // Populate fields from URL parameters / hash fallback or defaults
     function initApp() {
       const params = new URLSearchParams(window.location.search);
-      const hasSharedParams = FIELD_MAP.some(f => params.has(f.key));
+      const rawHash = window.location.hash || "";
+      let hashParams = new URLSearchParams();
+
+      if (rawHash.startsWith("#view=")) {
+        try {
+          const decoded = decodeURIComponent(escape(atob(rawHash.slice(6))));
+          hashParams = new URLSearchParams(decoded);
+        } catch (e) {
+          hashParams = new URLSearchParams(rawHash.slice(6));
+        }
+      }
+
+      const getParam = (k) => params.get(k) || hashParams.get(k);
+      const isModeView = params.get("mode") === "view" || hashParams.get("mode") === "view" || rawHash.startsWith("#view=");
+      const hasSharedParams = isModeView || FIELD_MAP.some(f => getParam(f.key) !== null);
 
       FIELD_MAP.forEach(({ key, inp, out }) => {
-        const val = params.get(key) || DEFAULTS[key];
+        const val = getParam(key) || DEFAULTS[key];
         const inputEl = document.getElementById(inp);
         const outEl = document.getElementById(out);
         if (inputEl) inputEl.value = val;
         if (outEl) outEl.textContent = val;
 
-        inputEl.addEventListener("input", () => {
-          outEl.textContent = inputEl.value || "—";
-        });
+        if (inputEl) {
+          inputEl.addEventListener("input", () => {
+            outEl.textContent = inputEl.value || "—";
+          });
+        }
       });
 
       // Load optional Map URL & Song URL from shared link
-      const sharedMapUrl = params.get("mapUrl") || "";
-      document.getElementById("inp-map-url").value = sharedMapUrl;
+      const sharedMapUrl = getParam("mapUrl") || "";
+      const mapInp = document.getElementById("inp-map-url");
+      if (mapInp) {
+        mapInp.value = sharedMapUrl;
+        mapInp.addEventListener("input", (e) => updateMapLink(e.target.value));
+      }
       updateMapLink(sharedMapUrl);
-      document.getElementById("inp-map-url").addEventListener("input", (e) => updateMapLink(e.target.value));
 
-      const sharedSongUrl = params.get("songUrl") || "";
+      const sharedSongUrl = getParam("songUrl") || "";
       if (sharedSongUrl) {
-        document.getElementById("inp-song-url").value = sharedSongUrl;
+        const songInp = document.getElementById("inp-song-url");
+        if (songInp) songInp.value = sharedSongUrl;
         loadAudioSource(sharedSongUrl, "Wedding Song", false);
       }
 
       // Wire photo upload & visibility toggle
-      document.getElementById("inp-photo-file").addEventListener("change", handlePhotoUpload);
-      document.getElementById("inp-show-photo").addEventListener("change", (e) => {
-        document.getElementById("card-photo-container").classList.toggle("hidden", !e.target.checked);
-      });
+      const photoFile = document.getElementById("inp-photo-file");
+      if (photoFile) photoFile.addEventListener("change", handlePhotoUpload);
+      const showPhoto = document.getElementById("inp-show-photo");
+      if (showPhoto) {
+        showPhoto.addEventListener("change", (e) => {
+          document.getElementById("card-photo-container").classList.toggle("hidden", !e.target.checked);
+        });
+      }
 
       // Initial audio volume
       const bgAudio = document.getElementById("bg-audio");
-      bgAudio.volume = parseFloat(document.getElementById("inp-song-volume").value) || 0.6;
+      const volInp = document.getElementById("inp-song-volume");
+      bgAudio.volume = volInp ? (parseFloat(volInp.value) || 0.6) : 0.6;
       bgAudio.addEventListener("play", () => { isAudioPlaying = true; updateMusicUI(); });
       bgAudio.addEventListener("pause", () => { isAudioPlaying = false; updateMusicUI(); });
 
-      // If opened from a shared link, strictly hide all editing, sharing, download & print controls
+      // If opened from a shared link, strictly hide all editing controls via class + CSS
       if (hasSharedParams) {
         enableStrictSharedView();
       } else {
@@ -1013,6 +1036,7 @@
 
     function enableStrictSharedView() {
       isViewOnly = true;
+      document.body.classList.add("shared-view-only");
       document.getElementById("app-header").classList.add("hidden");
       document.getElementById("shared-banner").classList.add("hidden");
       document.getElementById("shared-share-bar").classList.remove("hidden");
@@ -1262,43 +1286,39 @@
     function updateMobileView() {
       if (isViewOnly) return;
       const isDesktop = window.innerWidth >= 1024;
-      const editor = document.getElementById("editor-panel");
-      const preview = document.getElementById("preview-wrapper");
-      const tabEdit = document.getElementById("tab-edit-btn");
-      const tabPreview = document.getElementById("tab-preview-btn");
-
-      if (isDesktop) {
-        editor.classList.remove("hidden");
-        preview.classList.remove("hidden");
-        return;
-      }
-
-      if (mobileActiveTab === "edit") {
-        editor.classList.remove("hidden");
-        preview.classList.add("hidden");
-        tabEdit.className = "flex-1 py-2.5 text-sm font-semibold text-[#F3D999] bg-[#7A1116] border-b-2 border-[#F3D999] cursor-pointer";
-        tabPreview.className = "flex-1 py-2.5 text-sm font-medium text-[#F7ECDA]/80 cursor-pointer";
-      } else {
-        editor.classList.add("hidden");
-        preview.classList.remove("hidden");
-        tabPreview.className = "flex-1 py-2.5 text-sm font-semibold text-[#F3D999] bg-[#7A1116] border-b-2 border-[#F3D999] cursor-pointer";
-        tabEdit.className = "flex-1 py-2.5 text-sm font-medium text-[#F7ECDA]/80 cursor-pointer";
-      }
-    }
-
-    window.addEventListener("resize", updateMobileView);
-
-    // Build Shareable URL containing all form data
+    // Build Shareable URL containing ?mode=view, query params, and URL hash fallback
     function buildShareURL() {
-      const url = new URL(window.location.href.split("?")[0]);
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const url = new URL(baseUrl);
+      const payload = new URLSearchParams();
+
+      url.searchParams.set("mode", "view");
+      payload.set("mode", "view");
+
       FIELD_MAP.forEach(({ key, inp }) => {
-        const val = document.getElementById(inp).value.trim();
-        if (val) url.searchParams.set(key, val);
+        const el = document.getElementById(inp);
+        const val = el ? el.value.trim() : "";
+        if (val) {
+          url.searchParams.set(key, val);
+          payload.set(key, val);
+        }
       });
+
       const mapUrl = document.getElementById("inp-map-url").value.trim();
-      if (mapUrl) url.searchParams.set("mapUrl", mapUrl);
+      if (mapUrl) {
+        url.searchParams.set("mapUrl", mapUrl);
+        payload.set("mapUrl", mapUrl);
+      }
+
       const songUrl = document.getElementById("inp-song-url").value.trim();
-      if (songUrl) url.searchParams.set("songUrl", songUrl);
+      if (songUrl) {
+        url.searchParams.set("songUrl", songUrl);
+        payload.set("songUrl", songUrl);
+      }
+
+      // Encode payload into URL hash fallback so static hosts/local files still trigger view-only mode
+      const encodedHash = btoa(unescape(encodeURIComponent(payload.toString())));
+      url.hash = "view=" + encodedHash;
       return url.toString();
     }
 
@@ -1311,7 +1331,11 @@
       tempInput.select();
       try {
         document.execCommand("copy");
-        showToast("Share Link कॉपी हो गया! अब इसे WhatsApp पर भेजें।", "🔗");
+        if (document.body.classList.contains("shared-view-only")) {
+          showToast("Share Link कॉपी हो गया! अब इसे WhatsApp पर भेजें।", "🔗");
+        } else {
+          showToast("View-Only Link कॉपी हो गया! यही लिंक भेजें (plain page URL नहीं), ताकि सामने वाले को सिर्फ कार्ड दिखे।", "🔒");
+        }
       } catch (err) {
         showToast("Link कॉपी नहीं हो सका।", "⚠️");
       }
